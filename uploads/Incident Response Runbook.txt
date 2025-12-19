@@ -1,0 +1,92 @@
+
+### Incident Severity Levels
+
+Incidents are classified based on their impact to customers, systems, and business operations.
+Correct classification is critical to ensure appropriate response and escalation.
+
+---
+
+### SEV-1 — Critical Incident
+
+A SEV-1 incident represents a **complete or near-complete outage** of a customer-facing or business-critical system.
+
+#### Definition
+
+A SEV-1 incident is declared when **one or more** of the following conditions are met:
+
+* Complete unavailability of a production system
+* Data loss or corruption impacting customers
+* Security breach with confirmed or suspected data exposure
+* Severe degradation where core functionality is unusable for a majority of users
+
+---
+
+#### Response Time Expectations
+
+* **Initial response must begin within 15 minutes** of detection.
+* Detection may occur via:
+
+  * Automated monitoring alerts
+  * Customer reports
+  * On-call engineer identification
+
+Failure to acknowledge a SEV-1 incident within the expected time window must be escalated immediately.
+
+---
+
+#### Roles & Responsibilities
+
+Once a SEV-1 incident is declared:
+
+* The **on-call engineer** is responsible for:
+
+  * Acknowledging the incident
+  * Initiating investigation
+  * Posting an initial status update
+
+* The **Engineering Manager** must be:
+
+  * Notified immediately upon SEV-1 declaration
+  * Kept informed of major developments and mitigation steps
+
+* Additional stakeholders (Product, Support, Security) may be engaged depending on the nature of the incident.
+
+---
+
+#### Communication Guidelines
+
+* An internal incident channel must be created as soon as possible.
+* Status updates should be shared at regular intervals, even if no progress has been made.
+* External customer communication is handled separately and is **out of scope for this document**.
+
+---
+
+#### Resolution & Post-Incident Review
+
+* Temporary mitigations are acceptable to restore service quickly.
+* Permanent fixes may be scheduled post-incident.
+* A post-incident review (PIR) should be conducted to:
+
+  * Identify root cause
+  * Document lessons learned
+  * Define preventive actions
+
+---
+
+#### Limitations & Notes
+
+* This document does **not** define:
+
+  * Exact remediation steps for specific systems
+  * Customer communication templates
+* Teams may maintain system-specific runbooks that override or extend this guidance.
+
+---
+
+#### Document Metadata
+
+* **Document Name:** Incident Response Runbook
+* **Last Updated:** December 2022
+* **Owner:** Platform Engineering
+* **Applicability:** All production systems
+

@@ -1,0 +1,109 @@
+
+## API Versioning Policy
+
+### Overview
+
+This document defines the standard approach for versioning **public APIs** exposed by the organization.
+Consistent versioning ensures backward compatibility, controlled evolution of APIs, and predictable behavior for clients.
+
+This policy applies to **all new and existing public APIs**, unless explicitly exempted.
+
+---
+
+### Versioning Strategy
+
+All public APIs must follow **header-based versioning**.
+
+Clients are required to specify the desired API version using the following HTTP request header:
+
+```
+X-API-Version: <version>
+```
+
+Example:
+
+```
+X-API-Version: 2
+```
+
+The API gateway and backend services must route requests based on the value of this header.
+
+---
+
+### Rationale
+
+Header-based versioning is preferred over URL-based versioning for the following reasons:
+
+* Keeps resource URLs stable across versions
+* Reduces duplication of routes and documentation
+* Allows gradual migration between versions without breaking clients
+* Simplifies routing logic at the gateway layer
+
+---
+
+### Supported Versions
+
+* API versions are expressed as **positive integers** (e.g., 1, 2, 3).
+* Only a limited number of versions may be supported at any given time.
+* Deprecated versions must be clearly documented and communicated to clients.
+
+---
+
+### Backward Compatibility
+
+* Minor, backward-compatible changes (e.g., adding optional fields) **do not require a new version**.
+* Breaking changes **must introduce a new version**.
+* Clients are responsible for explicitly requesting the correct version using the header.
+
+If a client does not specify an API version:
+
+* The request must be rejected with an appropriate error response.
+* The error message should clearly indicate that `X-API-Version` is required.
+
+---
+
+### Error Handling
+
+If the `X-API-Version` header is missing or invalid:
+
+* The API should return a `400 Bad Request` response.
+* The response should include a descriptive error message.
+
+Example:
+
+```json
+{
+  "error": "Missing or invalid X-API-Version header"
+}
+```
+
+---
+
+### Deprecation Policy
+
+* Deprecated API versions should remain supported for a defined grace period.
+* The deprecation timeline must be communicated in advance.
+* Removal of deprecated versions must follow internal change management processes.
+
+---
+
+### Limitations & Exceptions
+
+* This document does **not** define:
+
+  * Versioning strategy for internal-only APIs
+  * Schema evolution guidelines
+  * SDK versioning rules
+* Any exceptions to this policy must be explicitly approved by the platform team.
+
+---
+
+### Document Metadata
+
+* **Document Name:** API Versioning Policy
+* **Version:** 2.0
+* **Last Updated:** March 2024
+* **Owner:** Platform Engineering
+* **Scope:** Public APIs only
+
+---

@@ -1,0 +1,93 @@
+## API Versioning Policy (Legacy)
+
+### Overview
+
+This document defines the legacy approach for versioning **public APIs** exposed by the organization.
+The goal of this policy is to ensure clarity and backward compatibility as APIs evolve over time.
+
+This versioning strategy applies to **public-facing APIs** developed prior to the introduction of newer versioning standards.
+
+---
+
+### Versioning Strategy
+
+All public APIs must follow **URL-based versioning**.
+
+The API version must be specified as part of the request path.
+
+Example:
+
+```
+/api/v1/resource
+```
+
+Each major version of the API must have a distinct base path.
+
+---
+
+### Rationale
+
+URL-based versioning was selected for the following reasons:
+
+* API versions are explicit and visible
+* Simplifies debugging and log analysis
+* Allows clients to clearly identify the API version in use
+* Reduces ambiguity in request routing
+
+---
+
+### Supported Versions
+
+* API versions are expressed using the prefix `v` followed by a positive integer.
+* Example: `v1`, `v2`
+* Multiple versions may be supported concurrently depending on client adoption.
+
+---
+
+### Backward Compatibility
+
+* Backward-compatible changes may be introduced within the same version.
+* Breaking changes require a new major version and therefore a new URL path.
+* Clients are responsible for migrating to newer versions when available.
+
+---
+
+### Default Version Behavior
+
+* If a client does not specify an API version in the URL:
+
+  * The request must be rejected.
+  * The API should return an error indicating that version information is missing.
+
+---
+
+### Error Handling
+
+Requests with unsupported or malformed version paths should result in:
+
+* `404 Not Found` or
+* `400 Bad Request`, depending on routing behavior
+
+Error responses should clearly indicate that the requested API version is invalid or unsupported.
+
+---
+
+### Limitations & Notes
+
+* This document does **not** define:
+
+  * Header-based versioning
+  * Version negotiation mechanisms
+  * API gateway routing rules
+* Future versioning strategies may supersede this policy.
+
+---
+
+### Document Metadata
+
+* **Document Name:** API Versioning Policy
+* **Version:** 1.0
+* **Last Updated:** January 2023
+* **Owner:** Platform Engineering
+* **Status:** Legacy Guidance
+* **Scope:** Public APIs
