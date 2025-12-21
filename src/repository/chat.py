@@ -14,7 +14,7 @@ class ChatRepo:
         return new_chat
     
     def get_all_chat(self,chat_id,db:Session):
-        all_chats=db.query(ChatHistory.role,ChatHistory.message).filter(ChatHistory.chat_id==chat_id).order_by(ChatHistory.created_at.desc()).limit(4).all()
+        all_chats=db.query(ChatHistory.role,ChatHistory.message).filter(ChatHistory.chat_id==chat_id).order_by(ChatHistory.created_at.desc()).limit(6).all()
 
         all_chats=all_chats[::-1]
 

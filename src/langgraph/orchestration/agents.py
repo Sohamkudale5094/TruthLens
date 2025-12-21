@@ -1,7 +1,7 @@
 
 from src.llm.invoke_llm import llm_call
 from src.services.chat import ChatService
-from src.llm.llm_schemas import ResponseFormat,FinalAnswer
+from src.llm.llm_schemas import ResponseFormat,FinalAnswer,ChatHistorySummary,AgentName,QuestionRephrase
 from src.services.create_embedding import generate_embedding
 from src.services.semantic_search import search_summary_table,search_embeddings_table
 from src.llm.prompt import ModelPrompt
@@ -17,10 +17,10 @@ def supervisor(state: ChatState):
     result = llm_call(
         state["user_question"],
         ModelPrompt.SupervisorPrompt.value,
-        ResponseFormat
+        AgentName
     )
     # print("supervisor",result)
-    agent_name=result["response"]
+    agent_name=result["agent_name"]
 
     print("agent_required",agent_name)
 
@@ -32,30 +32,32 @@ def supervisor(state: ChatState):
 def generate_answer(state: ChatState):
     print("Entered rag agent")
     chat_history=state["chat_history"]
+    previous_chats=chat_history[:4]
+    # print("CHAT_HISTOY",previous_chats)
 
-    system_prompt=ModelPrompt.ChatSummary.value.format(CHAT_HISTORY=chat_history)
-    chat_summary=llm_call("summarize",system_prompt,ResponseFormat)
-    print("SUMMARYYY",chat_summary) 
+    system_prompt=ModelPrompt.ChatSummary.value.format(CHAT_HISTORY=previous_chats)
+    chat_summary=llm_call("Summarize the provided chat_history.",
+                          system_prompt,
+                          ChatHistorySummary)
     
+    print("SUMMARYYY",chat_summary) 
+
     last_chat=chat_history[-2:]
 
-    print("CHAT_HISTOY",chat_history)
-    print("LASTTTT_CHAT",last_chat)
+    print("LASTTT_CHAT",last_chat)
 
-    system_prompt = ModelPrompt.QuestionRephrase.value.format(LAST_CHAT=last_chat,CHAT_HISTORY=chat_summary)
+    system_prompt = ModelPrompt.QuestionRephrase.value.format(LAST_CHAT=last_chat,CHAT_HISTORY=chat_summary["summary"])
 
-    print(system_prompt,"Question Rephrase")
+    # print(system_prompt,"Question Rephrase")
 
     result = llm_call(
         state["user_question"],
         system_prompt,
-        ResponseFormat
+        QuestionRephrase
     )
 
 
- 
-
-    state["rephrased_question"] = result["response"]
+    state["rephrased_question"] = result["question"]
 
     print("Rephrased question",state["rephrased_question"])
 
@@ -73,14 +75,10 @@ def generate_answer(state: ChatState):
     state["retrieved_chunks"]=relevant_chunks
 
 
-    if summary_info==[]:
-        state["route"]="fallback_agent"
-
-    if relevant_chunks==[]:
-        state["route"]="fallback_agent"
-        
+    if not summary_info and not relevant_chunks:
+        state["route"] = "fallback_agent"
     else:
-        state["route"]="END"
+        state["route"] = "END"
 
     
     system_prompt = ModelPrompt.FinalAnswer1.value.format(
@@ -123,6 +121,7 @@ def fallback_agent(state: ChatState):
     return state
 
 
+# def final_answer(state:ChatService):
 
 
 # [(UUID('24c3d535-9f10-4ab9-8621-391dd26d3f65'), 0.7666398793482974), (UUID('3c96a1e7-6a19-453c-b303-7427b2f4322f'), 0.7594943725610712)]

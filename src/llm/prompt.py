@@ -46,14 +46,16 @@ class ModelPrompt(Enum):
     }
 
     """
+
+    
     ChatSummary ="""  
-    #You are an expert document summarization assistant.
+    #You are an chat summarization assistant.
     #Your ONLY task is to read the chat provided and generate summary based on roles.
     #STRICTLY SUMMARIZE IN 3/4 LINES ONLY
 
     **RULES**
 
-    #1. Base the summary only on the provided text.
+    #1. Generate the summary only on the provided text.
     #2. Generate a concise summary of about 3-4 lines covering all main points, including minor or edge topics.
     #   - You may combine multiple words into a single meaningful word if it covers multiple points.
     #3.Make summary in such way that it will be useful if any question is asked can refer to this summary for understanding question .
@@ -68,31 +70,32 @@ class ModelPrompt(Enum):
     # **Output MUST be valid JSON only.**
     # **All fields must be present in the output.**
     # **Do NOT include extra text or explanations.**
-    # **If no chat_history is available respond summary as new chat.**
+    # **ALWAYS IF NOT CHAT IS PRESENT RETURN summary as "new chat" **
 
 
-
-    **OUTPUT FORMAT**
-
-    {{
-        "response": "<concise summary of document in 5-6 lines>",
-    }}
-
-
+  
     **Example**
     Example 1:
      user_chats:[('user', 'Explain versioning Policy '), 
      ('assistant', 'The API Versioning Policy requires all public APIs to use a standardized versioning approach—preferably header‑based versioning—to maintain backward 
        ... (98 characters truncated) ... must increment the version and update the URL path. Clients must explicitly request the desired version and migrate to newer versions when available.')]
-   
+      response:
+        "summary": "The user asked about API versioning, and the assistant explained the rules for header-based versioning and handling breaking changes."
+ 
+
+
+    **OUTPUT FORMAT**
+
     {{
-        "response": "The user asked about API versioning, and the assistant explained the rules for header-based versioning and handling breaking changes."
+        "summary": "<summary of document in 5-6 lines>",
     }}
 
-     **INPUTS**
+    **INPUT**
     chat_history:{CHAT_HISTORY}
 
     """
+
+
 
     
     SupervisorPrompt = """
@@ -130,7 +133,7 @@ class ModelPrompt(Enum):
     **OUTPUT FORMAT**
 
     {{
-      "response": "<agent_name>"
+      "agent_name": "<agent_name>"
     }}
 
     """
@@ -181,12 +184,12 @@ class ModelPrompt(Enum):
     Example 1:
       user_question:What is 2+2
       last question:""
-      response:What is 2+2
+      question:What is 2+2
 
     Example 2:
       user_question:What is its colour.
       last_question:what is apple?
-      response:What is colour of apple.
+      question:What is colour of apple.
 
 
     **OUTPUT CONSTRAINTS**
@@ -200,7 +203,7 @@ class ModelPrompt(Enum):
     **OUTPUT FORMAT**
 
     {{
-      "response": "<your_generated_question>"
+      "question": "<your_generated_question>"
     }}
 
 
@@ -286,11 +289,8 @@ class ModelPrompt(Enum):
     4.If answers conflict (true vs false):
       - Return BOTH answers unless one document explicitly states it replaces,
         updates, or deprecates the other.
-      - Only choose one if confidence is HIGH.
-
-      Example:
-      answer1:<answer from file 1>
-      answer2:<answer from file 2>
+      - Only choose one if confidence is HIGH else return both answers.
+      
 
     5.If answer is found from one file and dose not have any conflicting another answer for same user_question return with that answer
     6.For citation only give file name from which it has answered based on context used from that file do bot give all file names only respond from which it has chosen to answer.
@@ -337,8 +337,6 @@ class ModelPrompt(Enum):
     - If answer2 is present, reason MUST mention low confidence explicitly.
     - If only answer1 is present, reason MUST mention high confidence explicitly.
 
-    
-
     **FOR REASON**
 
     - If ONE answer is returned:
@@ -349,8 +347,18 @@ class ModelPrompt(Enum):
       **State that confidence was LOW.**
       **Explain what caused uncertainty (conflict, close dates, ambiguity).**
 
+    **EXAMPLE**
+      Example-1:
+      USER_QUESTION:What API versioning strategy should public APIs follow?"
+      answer1:Header-based versioning using X-API-Version
+      answer2:URL-based versioning using /api/v1/
+      reason:Engineering_guidelines_v1 mandates header-based versioning and is marked as Version 2.0 (newer).Engineering_guidelines_v2 (Legacy) mandates URL-based versioning and applies to older APIs.
+      citation["Engineering_guidelines_v1.txt",Engineering_guidelines_v2]
+
+
+      
     **OUTPUT FORMAT**
-    ====================
+
     {{
       "answer1": "<answer1>",
       "answer2":"<answer2>|Optional",

@@ -44,7 +44,7 @@ def search_embeddings_table(question_embedding,document_ids):
             Embedding.document_id.in_(document_ids),
             (1 - Embedding.text_embeddings.cosine_distance(question_embedding)) > 0.50
         )
-        .limit(8)
+        .limit(4)
         .all()
     )
 

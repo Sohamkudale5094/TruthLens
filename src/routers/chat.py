@@ -21,6 +21,7 @@ router=APIRouter(tags=["Chats"])
 async def chat(chat_id: UUID, message: str,db: Session = Depends(get_db)):
     chat_history = chat_service.get_chats(chat_id,db)
 
+
     state = {
         "chat_id":chat_id,
         "chat_history": chat_history,
@@ -46,3 +47,9 @@ async def chat(chat_id: UUID, message: str,db: Session = Depends(get_db)):
     }
 
 
+
+# who must be notified during SEV-1 incident?
+
+# what qualifies as SEV-1 incident?
+
+# 88e69a5e-5ca5-402c-85ae-9aed68258320
