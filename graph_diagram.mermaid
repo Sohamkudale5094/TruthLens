@@ -1,0 +1,24 @@
+---
+config:
+  flowchart:
+    curve: linear
+---
+graph TD;
+        __start__([<p>__start__</p>]):::first
+        supervisor(supervisor)
+        answer(answer)
+        greeting(greeting)
+        fallback(fallback)
+        rephrase(rephrase)
+        __end__([<p>__end__</p>]):::last
+        __start__ --> supervisor;
+        answer -. &nbsp;END&nbsp; .-> __end__;
+        answer -. &nbsp;fallback_agent&nbsp; .-> fallback;
+        rephrase --> answer;
+        supervisor -. &nbsp;greeting_agent&nbsp; .-> greeting;
+        supervisor -. &nbsp;rag_agent&nbsp; .-> rephrase;
+        fallback --> __end__;
+        greeting --> __end__;
+        classDef default fill:#f2f0ff,line-height:1.2
+        classDef first fill-opacity:0
+        classDef last fill:#bfb6fc
